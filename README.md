@@ -1,6 +1,6 @@
 # SpecSangam
 
-SpecSangam turns a project idea into a reviewed specification and a sequence of testable phases. You decide when implementation starts and how far it goes.
+SpecSangam – A lightweight, human-controlled Spec-Driven Development skill for AI coding agents with structured clarification, approval gates, phased implementation and context optimisation.
 
 **`APPROVE` requests a five-line phase summary. Only `GO` authorises implementation of that phase.** Send them as separate replies.
 
