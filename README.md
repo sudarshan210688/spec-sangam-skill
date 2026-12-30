@@ -1,76 +1,75 @@
 # SpecSangam
 
-SpecSangam – A lightweight, human-controlled Spec-Driven Development skill for AI coding agents with structured clarification, approval gates, phased implementation and context optimisation.
+![SpecSangam](./SpecSangam-banner.png)
 
-**`APPROVE` requests a five-line phase summary. Only `GO` authorises implementation of that phase.** Send them as separate replies.
+![Markdown](https://img.shields.io/badge/Markdown-26282B?style=flat-square) ![15 questions](https://img.shields.io/badge/15%20questions-934A25?style=flat-square) ![Human approval](https://img.shields.io/badge/Human%20approval-16645D?style=flat-square)
 
-## Set up the skill
+**Turn an idea into a plan you can review before your coding agent starts building.**
 
-Use a coding agent that can read Markdown instructions. To implement changes and run checks, the agent also needs access to your target project and its development tools.
+SpecSangam asks 15 questions, one at a time. Your answers shape the architecture, the work in each phase and the checks that show when it is complete.
 
-1. Extract the standalone package into its own folder. Keep this guide beside [SKILL.md](SKILL.md).
-2. Open your target project in your agent. If the agent supports local skills, register the extracted folder using its skill manager. Otherwise, attach or reference `SKILL.md` in the conversation and ask the agent to follow it.
-3. If you use Agensi, connect your agent to Agensi through MCP and select the skill once it is available. See the [Agensi connection guide](https://www.agensi.io/docs/mcp-server).
+[Use on Agensi](https://www.agensi.io/skills/specsangam-spec-driven-development) · [Skill instructions](SKILL.md) · [Examples](examples/) · [Templates](templates/)
 
-Choose either local access or Agensi. The workflow does not require changes to the original SpecSangam repository. If the agent cannot write project files, it can draft the documents in chat and identify what remains unsaved.
+> **APPROVE** asks for a five-line summary. Send **GO** in a separate reply to authorise implementation of that phase only.
 
-## Start a new project
+## Start with a requirement
 
-Copy this prompt and replace the example with your own goal.
+Register the downloaded skill folder in your agent’s skill manager, or reference [SKILL.md](SKILL.md) in chat with the supporting folders available. On Agensi, connect your agent through MCP and select SpecSangam. The skill itself needs no additional API key or runtime. Your agent needs project access and the relevant tools to edit files and run checks.
 
-```text
-Use SpecSangam to plan a tool that checks a CSV of test cases for duplicate IDs.
-Ask the 15 clarification questions one at a time.
-Show me each planning document for approval before creating the next.
-Stop after planning and wait for my phase approval.
-```
-
-Expect **Question 1 of 15** first. Each question includes options, a recommendation and trade-offs. Choose an option or give your own answer. The agent uses your decisions to define the scope and acceptance criteria.
-
-## Review the project documents
-
-These documents belong to the project you are building. For an existing project, keep its established names and layout.
-
-| Order | Document | What to review |
-|---|---|---|
-| 1 | `Architecture.md` | Scope, constraints, components, data flow and technology choices. Review this before phase planning. |
-| 2 | `plan.md` | Phase order, dependencies and measurable acceptance criteria. |
-| 3 | `tasks.md` | One section per phase, including affected files and verification steps. |
-| 4 | Active agent’s instruction file | Project rules, build commands, test commands and approval requirements. |
-| 5 | `progress.md` | Current phase, decisions, open questions and the next action. |
-
-Use `CLAUDE.md` for Claude Code, `AGENTS.md` for OpenAI Codex or `GEMINI.md` for Gemini CLI. Other agents can use their supported equivalent. Preserve existing instructions and avoid creating files for inactive agents.
-
-Approving a planning document allows the next agreed planning step. Implementation requires a separate phase decision.
-
-## Run one phase
-
-When the agent proposes a phase, reply `APPROVE` to review its scope. For the CSV example, the agent might return these five lines.
+Try this prompt in your target project.
 
 ```text
-Phase — 1. Detect duplicate test case IDs in a CSV file.
-Scope — Compare exact IDs. Exclude automatic fixes and a graphical interface.
-Files — Add check_ids.py and tests/test_check_ids.py.
-Verification — Unique IDs pass. Repeated IDs report both row numbers.
-Decision — Waiting for GO for Phase 1.
+Use SpecSangam to plan a CSV checker for duplicate test case IDs.
+Ask me the 15 questions one at a time and explain your recommendation.
+Let me review each planning document before you draft the next.
+Stop before implementation.
 ```
 
-If the summary matches your intent, reply `GO`. To change the scope, describe the change instead. The agent revises the proposal and repeats the approval sequence.
+One decision worth settling early is whether IDs like `TC-01` and `tc-01` count as duplicates. Choose a suggested answer or supply your own. Turn that decision into a test the agent can run.
 
-After `GO`, the agent opens the approved section of `tasks.md`, reads the relevant source files and implements only the agreed work. It checks each acceptance criterion and records the outcome as passed, failed, blocked or unrun. A failed required check keeps the phase open.
+## Review the plan
 
-The agent updates `progress.md` with changes, evidence, unresolved issues and the next decision, then stops. Repeat the approval sequence for each new phase.
+| Document | What to check |
+| --- | --- |
+| `Architecture.md` | Scope, constraints, data flow and technology choices |
+| `plan.md` | Phase order, dependencies and measurable acceptance criteria |
+| `tasks.md` | A section for each phase with affected files and verification steps |
+| Agent instructions | Project conventions, build commands and approval rules |
+| `progress.md` | Decisions, current phase, unanswered questions and next action |
 
-## Resume in a new session
+Preserve existing project conventions. Use the active agent’s file, such as `CLAUDE.md`, `AGENTS.md` or `GEMINI.md`. If the agent cannot write files, ask it to draft the documents in chat and identify unsaved work.
+
+## Review one phase
+
+```mermaid
+flowchart TD
+  A[Review proposed phase] -->|APPROVE| B[Read five-line summary]
+  B -->|Request changes| A
+  B -->|GO| C[Implement this phase]
+  C --> D[Check acceptance criteria]
+  D --> E[Update progress and stop]
+```
+
+For the CSV checker, an example summary after **APPROVE** might read as follows.
 
 ```text
-Resume SpecSangam from the project instructions and progress.md.
-Tell me the current phase, outstanding checks and next decision.
-Wait for my response before starting any new phase.
+Phase      1 — Detect duplicate test case IDs
+Scope      Compare exact IDs and leave the source file unchanged
+Files      check_ids.py and tests/test_check_ids.py
+Checks     Unique IDs pass and repeated IDs report both row numbers
+Decision   Waiting for GO for Phase 1
 ```
 
-The agent should resume at the recorded decision without repeating the interview. If the handoff is incomplete, clarify the missing decision before proceeding. A previous phase’s approval never carries over.
+If something is missing, revise the proposal and repeat the review. After **GO**, the agent records each check as passed, failed, blocked or unrun. A failed required check keeps the phase open. Review the evidence before approving another phase.
 
-## Check the workflow before using it on a real project
+## Resume later
 
-Try the CSV example in a disposable folder. Confirm that the agent asks one question at a time, waits after the five-line summary and makes no implementation changes until you reply `GO`. After the phase, check that the handoff records actual test results and that the next phase has not started.
+```text
+Read the project instructions and progress.md.
+Summarise the current phase, evidence and unresolved decisions.
+Ask me what to do next before changing any files.
+```
+
+## License
+
+[MIT](LICENSE) · [Original SpecSangam project](https://github.com/sudarshan210688/spec-sangam)
